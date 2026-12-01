@@ -82,3 +82,9 @@ Customer-level Q09 exports and the DuckDB database remain local. Public dashboar
 ## Attribution and use
 
 Source: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). Adapted data materials are **CC BY-NC-SA 4.0**, with attribution, noncommercial use and share-alike conditions. Microsoft schemas retain their MIT license. Original code copyright belongs to cloudwallker; no separate code reuse license has been selected. See [NOTICE](NOTICE.md) and [source provenance](docs/data-source.md).
+
+Print the machine-readable input contract before preparing raw data. Each entry names its logical table, CSV file and required columns.
+
+```sh
+python -m olist_analytics --list-sources
+```
