@@ -82,3 +82,9 @@ Q09客户级结果和数据库仅保存在本机。公开看板数据删除了�
 ## 来源与使用条件
 
 来源：[Olist 巴西电商公开数据集](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)。派生数据材料保留 **CC BY-NC-SA 4.0** 的署名、非商业使用和相同方式共享要求。微软 JSON Schema 保留原 MIT 许可。原创代码版权归 cloudwallker，尚未指定单独的代码复用许可。详见[署名说明](NOTICE.md)与[数据来源](docs/data-source.md)。
+
+准备原始数据前，可列出七张表所需的文件名和列名。命令以 JSON 输出，可供脚本读取。
+
+```sh
+python -m olist_analytics --list-sources
+```
