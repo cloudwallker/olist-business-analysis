@@ -82,3 +82,11 @@ Q09客户级结果和数据库仅保存在本机。公开看板数据删除了�
 ## 来源与使用条件
 
 来源：[Olist 巴西电商公开数据集](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)。派生数据材料保留 **CC BY-NC-SA 4.0** 的署名、非商业使用和相同方式共享要求。微软 JSON Schema 保留原 MIT 许可。原创代码版权归 cloudwallker，尚未指定单独的代码复用许可。详见[署名说明](NOTICE.md)与[数据来源](docs/data-source.md)。
+
+## 检查输入文件表头
+
+构建数仓前可一次检查七个 CSV 文件名和表头。JSON 结果列出所有未通过的文件，有错误时退出码为 1。数据行和业务规则由后续数仓构建过程验证。
+
+```sh
+python scripts/check_inputs.py --raw-dir data/raw
+```
