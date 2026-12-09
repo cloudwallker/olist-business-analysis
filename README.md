@@ -82,3 +82,11 @@ Customer-level Q09 exports and the DuckDB database remain local. Public dashboar
 ## Attribution and use
 
 Source: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). Adapted data materials are **CC BY-NC-SA 4.0**, with attribution, noncommercial use and share-alike conditions. Microsoft schemas retain their MIT license. Original code copyright belongs to cloudwallker; no separate code reuse license has been selected. See [NOTICE](NOTICE.md) and [source provenance](docs/data-source.md).
+
+## Check input CSV headers
+
+Check all seven filenames and header schemas in one pass before starting DuckDB. The JSON result lists each failing file and the command exits with status 1 if any check fails. Row content and business rules are validated during the warehouse build.
+
+```sh
+python scripts/check_inputs.py --raw-dir data/raw
+```

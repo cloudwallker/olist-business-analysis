@@ -21,20 +21,25 @@ def sha256_file(path: Path) -> str:
             digest.update(block)
     return digest.hexdigest()
 
+def source_header(path: Path, required: str) -> list[str]:
+    if not path.is_file():
+        raise ValueError("Missing required source file: " + path.name)
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        headers = next(csv.reader(stream), [])
+    missing = sorted(set(required.split(",")) - set(headers))
+    if missing:
+        raise ValueError(path.name + " missing columns: " + ", ".join(missing))
+    if len(headers) != len(set(headers)):
+        raise ValueError(path.name + " has duplicate headers")
+    return headers
+
+
 def load_raw(connection, raw_dir: Path) -> dict:
     manifest = {"expected_dataset":"Olist version 2", "source_url":SOURCE_URL,
                 "license":"CC BY-NC-SA 4.0", "files":[]}
     for name, (filename, required) in SOURCES.items():
         path = raw_dir / filename
-        if not path.is_file():
-            raise ValueError("Missing required source file: " + filename)
-        with path.open(encoding="utf-8-sig", newline="") as stream:
-            headers = next(csv.reader(stream), [])
-        missing = sorted(set(required.split(",")) - set(headers))
-        if missing:
-            raise ValueError(filename + " missing columns: " + ", ".join(missing))
-        if len(headers) != len(set(headers)):
-            raise ValueError(filename + " has duplicate headers")
+        headers = source_header(path, required)
         connection.execute("CREATE TABLE raw_" + name + " AS SELECT * FROM read_csv(?, "
                            "header=true, all_varchar=true, sample_size=-1, strict_mode=true)",
                            [str(path.resolve())])
