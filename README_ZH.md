@@ -92,3 +92,5 @@ python scripts/check_inputs.py --raw-dir data/raw
 ```
 
 加上 `--check-rows` 可在建库前逐行检查七份 CSV 的引号与字段数，并找出只有表头的文件。`row_counts` 给出通过检查的各文件记录数，跳过空行，引号内跨行的评论按一条计数。业务规则仍在建库时校验。
+
+复现旧构建时，给 `scripts/check_inputs.py` 加上 `--manifest path/to/source_manifest.json` 指向旧构建清单，按 SHA-256 核对七份本地 CSV，换行符变化也会被发现。可同时传 `--check-rows` 统计与清单相符的文件行数。退出码 1 表示源文件无效或内容变化，2 表示清单不可读或格式异常。
