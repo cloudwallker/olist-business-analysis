@@ -81,3 +81,16 @@ def test_manifest_compares_bytes_and_rejects_ambiguous_sources(tmp_path):
         manifest.write_text(json.dumps({"files": records}))
         failure = subprocess.run(command, capture_output=True)
         assert failure.returncode == 2 and b"Traceback" not in failure.stderr
+
+
+def test_size_limit_precedes_csv_decode(tmp_path):
+    command = [sys.executable, str(SCRIPT), "--raw-dir", str(tmp_path), "--check-rows",
+               "--max-file-bytes"]
+    for name, columns in SOURCES.values():
+        (tmp_path / name).write_bytes(b"\xff" * 1025)
+    result = subprocess.run([*command, "1024"], capture_output=True)
+    assert result.returncode == 1
+    payload = json.loads(result.stdout)
+    assert len(payload["errors"]) == len(SOURCES)
+    assert set(payload["errors"].values()) == {"file exceeds --max-file-bytes"}
+    assert subprocess.run([*command, "0"], capture_output=True).returncode == 2

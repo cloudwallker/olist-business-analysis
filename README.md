@@ -100,3 +100,7 @@ Print the machine-readable input contract before preparing raw data. Each entry 
 ```sh
 python -m olist_analytics --list-sources
 ```
+
+## Bound input size
+
+`python scripts/check_inputs.py --max-file-bytes 50000000 --check-rows` rejects each CSV larger than 50 million bytes before decoding or hashing. Files exactly at the limit still undergo normal checks.

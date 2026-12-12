@@ -100,3 +100,7 @@ python scripts/check_inputs.py --raw-dir data/raw
 ```sh
 python -m olist_analytics --list-sources
 ```
+
+## 限制输入体积
+
+`python scripts/check_inputs.py --max-file-bytes 50000000 --check-rows` 在解码或哈希前拒绝超过五千万字节的单个 CSV。等于上限时仍正常校验。

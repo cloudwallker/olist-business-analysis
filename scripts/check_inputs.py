@@ -60,7 +60,10 @@ def main():
                         help="also check quoting, record widths and nonempty data")
     parser.add_argument("--manifest", type=Path,
                         help="compare file contents to a prior build's source_manifest.json")
+    parser.add_argument("--max-file-bytes", type=int, help="reject oversized CSVs before reading or hashing")
     args = parser.parse_args()
+    if args.max_file_bytes is not None and args.max_file_bytes < 1:
+        parser.error("--max-file-bytes must be positive")
     try:
         expected = expected_hashes(args.manifest) if args.manifest else None
     except (ValueError, OSError) as exc:
@@ -69,6 +72,8 @@ def main():
     for filename, required in SOURCES.values():
         try:
             path = args.raw_dir / filename
+            if args.max_file_bytes is not None and path.stat().st_size > args.max_file_bytes:
+                raise ValueError("file exceeds --max-file-bytes")
             headers = source_header(path, required)
             if expected and sha256_file(path) != expected[filename]:
                 raise ValueError("SHA-256 mismatch against source manifest")
