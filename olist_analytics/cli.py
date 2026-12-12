@@ -10,7 +10,14 @@ def main(argv=None):
     parser.add_argument("--raw-dir",type=Path,default=ROOT/"data"/"raw")
     parser.add_argument("--output-dir",type=Path,default=ROOT/"build")
     parser.add_argument("--config",type=Path,default=ROOT/"config"/"analysis.example.yaml")
+    parser.add_argument("--list-sources", action="store_true",
+                        help="print input CSV filenames and required columns as JSON, then exit")
     args=parser.parse_args(argv)
+    if args.list_sources:
+        from .sources import SOURCES
+        print(json.dumps([{"table": table, "filename": filename, "columns": columns.split(",")}
+                          for table, (filename, columns) in SOURCES.items()], indent=2))
+        return 0
     try:
         config=yaml.safe_load(args.config.read_text(encoding="utf-8"))
         if not isinstance(config,dict): raise PipelineError("Config must be a mapping")
