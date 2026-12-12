@@ -83,6 +83,18 @@ Q09客户级结果和数据库仅保存在本机。公开看板数据删除了�
 
 来源：[Olist 巴西电商公开数据集](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)。派生数据材料保留 **CC BY-NC-SA 4.0** 的署名、非商业使用和相同方式共享要求。微软 JSON Schema 保留原 MIT 许可。原创代码版权归 cloudwallker，尚未指定单独的代码复用许可。详见[署名说明](NOTICE.md)与[数据来源](docs/data-source.md)。
 
+## 检查输入文件表头
+
+构建数仓前可一次检查七个 CSV 文件名和表头。JSON 结果列出所有未通过的文件，有错误时退出码为 1。数据行和业务规则由后续数仓构建过程验证。
+
+```sh
+python scripts/check_inputs.py --raw-dir data/raw
+```
+
+加上 `--check-rows` 可在建库前逐行检查七份 CSV 的引号与字段数，并找出只有表头的文件。`row_counts` 给出通过检查的各文件记录数，跳过空行，引号内跨行的评论按一条计数。业务规则仍在建库时校验。
+
+复现旧构建时，给 `scripts/check_inputs.py` 加上 `--manifest path/to/source_manifest.json` 指向旧构建清单，按 SHA-256 核对七份本地 CSV，换行符变化也会被发现。可同时传 `--check-rows` 统计与清单相符的文件行数。退出码 1 表示源文件无效或内容变化，2 表示清单不可读或格式异常。
+
 准备原始数据前，可列出七张表所需的文件名和列名。命令以 JSON 输出，可供脚本读取。
 
 ```sh

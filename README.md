@@ -83,6 +83,18 @@ Customer-level Q09 exports and the DuckDB database remain local. Public dashboar
 
 Source: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). Adapted data materials are **CC BY-NC-SA 4.0**, with attribution, noncommercial use and share-alike conditions. Microsoft schemas retain their MIT license. Original code copyright belongs to cloudwallker; no separate code reuse license has been selected. See [NOTICE](NOTICE.md) and [source provenance](docs/data-source.md).
 
+## Check input CSV headers
+
+Check all seven filenames and header schemas in one pass before starting DuckDB. The JSON result lists each failing file and the command exits with status 1 if any check fails. Row content and business rules are validated during the warehouse build.
+
+```sh
+python scripts/check_inputs.py --raw-dir data/raw
+```
+
+Add `--check-rows` to stream all seven files before the build. It checks CSV quoting and field counts, flags files with no data, and returns `row_counts` for valid files. Blank lines are skipped and quoted multiline reviews count as single records. Business rules still run during the warehouse build.
+
+For a reproducible rebuild, pass `--manifest path/to/source_manifest.json` from a prior build to `scripts/check_inputs.py`. The check compares SHA-256 for all seven local CSVs, so even a line ending change is visible. Combine it with `--check-rows` to count matching inputs. Exit 1 identifies invalid or changed files and exit 2 flags a malformed or unreadable manifest.
+
 Print the machine-readable input contract before preparing raw data. Each entry names its logical table, CSV file and required columns.
 
 ```sh
