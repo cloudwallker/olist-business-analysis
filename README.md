@@ -90,3 +90,5 @@ Check all seven filenames and header schemas in one pass before starting DuckDB.
 ```sh
 python scripts/check_inputs.py --raw-dir data/raw
 ```
+
+Add `--check-rows` to stream all seven files before the build. It checks CSV quoting and field counts, flags files with no data, and returns `row_counts` for valid files. Blank lines are skipped and quoted multiline reviews count as single records. Business rules still run during the warehouse build.
