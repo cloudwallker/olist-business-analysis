@@ -104,3 +104,7 @@ python -m olist_analytics --list-sources
 ## Bound input size
 
 `python scripts/check_inputs.py --max-file-bytes 50000000 --check-rows` rejects each CSV larger than 50 million bytes before decoding or hashing. Files exactly at the limit still undergo normal checks.
+
+## Profile missing fields before loading data
+
+`python scripts/check_inputs.py --profile-missing` adds streaming row validation and reports blank counts and fractions for each required column in valid files. Empty and whitespace-only fields count as missing. Literal text such as `NA` stays intact. Extra columns and cell values are omitted. A failed file still appears in `errors`.

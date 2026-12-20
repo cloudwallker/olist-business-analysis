@@ -94,3 +94,22 @@ def test_size_limit_precedes_csv_decode(tmp_path):
     assert len(payload["errors"]) == len(SOURCES)
     assert set(payload["errors"].values()) == {"file exceeds --max-file-bytes"}
     assert subprocess.run([*command, "0"], capture_output=True).returncode == 2
+
+
+def test_profile_missing_uses_only_contract_fields_and_complete_files(tmp_path):
+    command = [sys.executable, str(SCRIPT), "--raw-dir", str(tmp_path), "--profile-missing"]
+    name, columns = SOURCES["category_translation"]
+    first, second = columns.split(",")
+    (tmp_path / name).write_text(
+        f"{second},extra,{first}\nvalue,private, \n\n\"two\nlines\",private,ok\n,private,ok\n",
+        encoding="utf-8")
+    broken, columns = SOURCES["reviews"]
+    (tmp_path / broken).write_text(columns + "\ninvalid\n")
+    result = subprocess.run(command, capture_output=True)
+    assert result.returncode == 1
+    assert b"private" not in result.stdout
+    report = json.loads(result.stdout)
+    assert report["row_counts"] == {name: 3}
+    assert report["missing_fields"] == {name: {
+        first: {"empty": 1, "fraction": 1 / 3}, second: {"empty": 1, "fraction": 1 / 3}}}
+    assert broken in report["errors"]

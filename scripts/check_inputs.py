@@ -11,13 +11,14 @@ sys.path.insert(0, str(ROOT))
 from olist_analytics.sources import SOURCES, sha256_file, source_header
 
 
-def count_records(path, headers):
+def count_records(path, headers, profile=None):
     """Stream logical CSV rows without including cell contents in diagnostics."""
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream, strict=True)
         if next(reader, None) != headers:
             raise ValueError("header changed during validation")
         count = 0
+        missing = [0] * len(headers) if profile is not None else None
         for row in reader:
             if not row:
                 continue
@@ -26,9 +27,16 @@ def count_records(path, headers):
                     f"record ending at line {reader.line_num} has {len(row)} fields, "
                     f"expected {len(headers)}"
                 )
+            if missing is not None:
+                for index, cell in enumerate(row):
+                    if not cell.strip():
+                        missing[index] += 1
             count += 1
         if not count:
             raise ValueError("no data rows")
+        if profile is not None:
+            profile.update({column: {"empty": missing[i], "fraction": missing[i] / count}
+                            for i, column in enumerate(headers) if column in profile})
         return count
 
 
@@ -61,7 +69,12 @@ def main():
     parser.add_argument("--manifest", type=Path,
                         help="compare file contents to a prior build's source_manifest.json")
     parser.add_argument("--max-file-bytes", type=int, help="reject oversized CSVs before reading or hashing")
+    parser.add_argument("--profile-missing", action="store_true",
+                        help="stream rows and count blank fields for each expected column")
     args = parser.parse_args()
+    profiles = {}
+    if args.profile_missing:
+        args.check_rows = True
     if args.max_file_bytes is not None and args.max_file_bytes < 1:
         parser.error("--max-file-bytes must be positive")
     try:
@@ -78,7 +91,10 @@ def main():
             if expected and sha256_file(path) != expected[filename]:
                 raise ValueError("SHA-256 mismatch against source manifest")
             if args.check_rows:
-                counts[filename] = count_records(path, headers)
+                profile = dict.fromkeys(required.split(",")) if args.profile_missing else None
+                counts[filename] = count_records(path, headers, profile)
+                if profile is not None:
+                    profiles[filename] = profile
         except (ValueError, csv.Error, OSError) as exc:
             errors[filename] = str(exc)
     result = {"files_checked": len(SOURCES), "valid": not errors, "errors": errors}
@@ -86,6 +102,8 @@ def main():
         result["manifest_checked"] = True
     if args.check_rows:
         result["row_counts"] = counts
+    if args.profile_missing:
+        result["missing_fields"] = profiles
     print(json.dumps(result, indent=2))
     return 1 if errors else 0
 

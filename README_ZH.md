@@ -104,3 +104,7 @@ python -m olist_analytics --list-sources
 ## 限制输入体积
 
 `python scripts/check_inputs.py --max-file-bytes 50000000 --check-rows` 在解码或哈希前拒绝超过五千万字节的单个 CSV。等于上限时仍正常校验。
+
+## 入库前查看缺失字段
+
+`python scripts/check_inputs.py --profile-missing` 会流式校验记录，并按必需列汇总有效文件的空值数和占比。空字符串与纯空白计入缺失，`NA` 等文字按原值处理。输出省略额外列和单元格内容，失败文件列在 `errors` 中。
